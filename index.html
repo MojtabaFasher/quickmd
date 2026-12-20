@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickMD — Simple Markdown Previewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 12px 20px;
+      background: #1e1e1e;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 1.1rem; }
+    button {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    textarea, #preview {
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    textarea {
+      background: #181818;
+      color: #f3f4f6;
+      border: none;
+      border-right: 1px solid #333;
+      resize: none;
+      outline: none;
+      font-family: monospace;
+    }
+    #preview { background: #121212; }
+    code { background: #27272a; padding: 2px 5px; border-radius: 4px; }
+    pre { background: #27272a; padding: 10px; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QuickMD</h1>
+    <button onclick="copyHTML()">Copy HTML</button>
+  </header>
+  <main>
+    <textarea id="input" placeholder="Write Markdown here..."># Hello QuickMD
+
+Type **bold**, *italic*, or `inline code` to preview live.</textarea>
+    <div id="preview"></div>
+  </main>
+
+  <script>
+    const input = document.getElementById('input');
+    const preview = document.getElementById('preview');
+
+    function parseMarkdown(md) {
+      return md
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+        .replace(/\*(.*)\*/gim, '<em>$1</em>')
+        .replace(/`(.*?)`/gim, '<code>$1</code>')
+        .replace(/\n/gim, '<br />');
+    }
+
+    function update() {
+      preview.innerHTML = parseMarkdown(input.value);
+    }
+
+    function copyHTML() {
+      navigator.clipboard.writeText(preview.innerHTML);
+      alert('Rendered HTML copied!');
+    }
+
+    input.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
